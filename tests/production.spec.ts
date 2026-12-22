@@ -30,8 +30,11 @@ test('contact form success path uses a mocked API without sending email',async({
 });
 test('language switcher preserves the current page in both languages',async({page})=>{
  await page.goto('/services/seo/');
+ const menu=page.locator('.menu-toggle');
+ if(await menu.isVisible()) await menu.click();
  await page.getByRole('link',{name:'DE',exact:true}).click();
  await expect(page).toHaveURL(/\/de\/services\/seo\/$/);
+ if(await menu.isVisible()) await menu.click();
  await page.getByRole('link',{name:'EN',exact:true}).click();
  await expect(page).toHaveURL(/\/services\/seo\/$/);
 });
