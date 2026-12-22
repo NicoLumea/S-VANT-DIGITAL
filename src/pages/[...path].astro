@@ -1,13 +1,14 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import {services,projects,team,process} from '../data/production';
+import {services,projects,team} from '../data/production';
 const routePaths=['services','services/seo','services/google-ads','services/market-research','services/web-development','services/email-marketing','services/website-care','work','work/lumea-pungilor','work/grand-media-print','about','contact','impressum','privacy','cookies','de','de/services','de/services/seo','de/services/google-ads','de/services/market-research','de/services/web-development','de/services/email-marketing','de/services/website-care','de/work','de/work/lumea-pungilor','de/work/grand-media-print','de/about','de/contact','de/impressum','de/privacy','de/cookies'];
 export function getStaticPaths(){return routePaths.map(path=>({params:{path}}));}
 const path=Astro.params.path||'';
 const de=path==='de'||path.startsWith('de/');
 const slug=de?path.replace(/^de\/?/,''):path;
 const parts=slug.split('/');
-const service=parts[0]==='services'&&parts[1]?services.find(s=>s.slug===parts[1]):null;
+const serviceIndex=parts[0]==='services'&&parts[1]?services.findIndex(s=>s.slug===parts[1]):-1;
+const service=serviceIndex>=0?services[serviceIndex]:null;
 const project=parts[0]==='work'&&parts[1]?projects.find(p=>p.slug===parts[1]):null;
 const homeUrl=de?'/de/':'/';
 const langUrl=(de?'/':'/de/')+(slug?slug+'/':'');
@@ -16,7 +17,7 @@ const description=service?(de?service.de.intro:service.en.intro):project?project
 ---
 <SiteLayout title={title} description={description} locale={de?'de':'en'} currentPath={'/'+path+'/'} languageUrl={langUrl}>
 {service && <>
-<section class="page-hero container"><p class="eyebrow">{de?'Leistungen':'Services'} / 0{services.indexOf(service)+1}</p><h1>{de?service.de.title:service.en.title}</h1><p>{de?service.de.intro:service.en.intro}</p></section>
+<section class="page-hero container"><p class="eyebrow">{de?'Leistungen':'Services'} / 0{serviceIndex+1}</p><h1>{de?service.de.title:service.en.title}</h1><p>{de?service.de.intro:service.en.intro}</p></section>
 <section class="section container detail-grid"><div class="prose"><p>{de?service.de.detail:service.en.detail}</p><h2>{de?'Was enthalten ist':'What the service covers'}</h2><ul>{(de?service.de.deliverables:service.en.deliverables).map(x=><li>{x}</li>)}</ul><h2>{de?'Der Nutzen':'The business benefit'}</h2><p>{de?service.de.benefit:service.en.benefit}</p><h2>{de?'Häufige Fragen':'Frequently asked questions'}</h2><p>{de?service.de.faq:service.en.faq}</p></div><aside class="detail-aside"><p class="eyebrow">{de?'Unser Ansatz':'Our approach'}</p><h2>{de?'Erst verstehen. Dann umsetzen.':'Understand first. Then deliver.'}</h2><p>{de?'Wir beginnen mit Ihrem Markt, Ihren Kunden und Ihren Zielen.':'We begin with your market, your customers and your objectives.'}</p><a class="button" style="margin-top:1.5rem" href={de?'/de/contact/':'/contact/'}>{de?'Projekt besprechen':'Discuss your project'} ↗</a></aside></section>
 <section class="section container"><p class="eyebrow">{de?'Weitere Leistungen':'Related services'}</p><div class="service-list">{services.filter(s=>s.slug!==service.slug).slice(0,3).map(s=><a class="service-row" href={(de?'/de':'')+'/services/'+s.slug+'/'}><span class="service-number">↗</span><h3>{de?s.de.title:s.en.title}</h3><p>{de?s.de.short:s.en.short}</p><span class="arrow">→</span></a>)}</div></section>
 </>}{project && <>
@@ -40,7 +41,7 @@ const description=service?(de?service.de.intro:service.en.intro):project?project
 <button class="button" type="submit">{de?'Anfrage senden':'Send enquiry'} ↗</button><p class="form-status" id="form-status" role="status" aria-live="polite">{de?'Das Formular wird erst aktiviert, wenn der sichere E-Mail-Dienst eingerichtet ist.':'The form will send only when the secure email service has been configured. No submission is simulated.'}</p></form></section>
 <script>
  const form=document.querySelector<HTMLFormElement>('#contact-form');const status=document.querySelector<HTMLElement>('#form-status');const button=form?.querySelector<HTMLButtonElement>('button[type=submit]');
- form?.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity()||!status||!button)return;const data=new FormData(form);const services=data.getAll('services');if(!services.length){status.textContent='Please select at least one service.';return;}const payload=Object.fromEntries(data.entries());payload.services=services;button.disabled=true;status.textContent='Sending…';try{const response=await fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||'The enquiry could not be sent.');form.reset();status.textContent='Thank you. Your enquiry has been sent.';}catch(err){status.textContent=err instanceof Error?err.message:'The enquiry could not be sent. Please try again later.';}finally{button.disabled=false;}});
+ form?.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity()||!status||!button)return;const data=new FormData(form);const services=data.getAll('services');if(!services.length){status.textContent='Please select at least one service.';return;}const payload:any=Object.fromEntries(data.entries());payload.services=services;button.disabled=true;status.textContent='Sending…';try{const response=await fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||'The enquiry could not be sent.');form.reset();status.textContent='Thank you. Your enquiry has been sent.';}catch(err){status.textContent=err instanceof Error?err.message:'The enquiry could not be sent. Please try again later.';}finally{button.disabled=false;}});
 </script>
 </>}{!service&&!project&&slug==='impressum'&& <>
 <section class="page-hero container"><p class="eyebrow">Legal information</p><h1>Impressum</h1><p>Required company details must be verified before this page can be published as legally complete.</p></section><section class="section container prose"><h2>Information required</h2><p>The company’s full legal entity name, legal form, registered business address, authorised representatives, registration details (if applicable), VAT identification number (if applicable), and official contact details have not been verified in the supplied materials.</p><p>This page is a preparation draft, not an approved legal notice. Do not launch it as complete until the responsible business details have been supplied and reviewed.</p></section>
