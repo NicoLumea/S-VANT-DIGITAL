@@ -1,17 +1,17 @@
 :root {
   --color-background: #fff;
   --color-surface: #f7f9fc;
-  --color-text-primary: #080c18;
-  --color-text-secondary: #475569;
-  --color-navy: #080f2c;
-  --color-blue-dark: #10265b;
-  --color-blue-medium: #1746a2;
-  --color-blue-accent: #2563eb;
-  --color-blue-light: #eaf2ff;
-  --color-border: #d9e1ec;
-  --gradient-primary: linear-gradient(115deg,#080f2c 0%,#10265b 35%,#1746a2 70%,#2563eb 100%);
-  --font-body: 'Segoe UI', Helvetica, Arial, sans-serif;
-  --font-display: 'Segoe UI', Helvetica, Arial, sans-serif;
+  --color-text-primary: #101828;
+  --color-text-secondary: #526077;
+  --color-navy: #06152E;
+  --color-blue-dark: #0B2454;
+  --color-blue-medium: #15458C;
+  --color-blue-accent: #2563EB;
+  --color-blue-light: #EAF2FF;
+  --color-border: #D9E1EC;
+  --gradient-primary: linear-gradient(115deg,#06152E 0%,#0B2454 35%,#15458C 70%,#2563EB 100%);
+  --font-body: Inter, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-display: Inter, 'Segoe UI', Helvetica, Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
