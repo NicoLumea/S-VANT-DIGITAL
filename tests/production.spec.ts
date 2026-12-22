@@ -80,3 +80,29 @@ test('reduced-motion preference disables hero animation',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  expect(await page.locator('.hero h1').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
 });
+
+test('CSS, JavaScript, image and font requests load on English and German pages',async({page})=>{
+ const failures:string[]=[];
+ const relevant=new Set(['stylesheet','script','image','font']);
+ page.on('response',response=>{
+  const type=response.request().resourceType();
+  if(relevant.has(type)&&response.status()>=400) failures.push(`${response.status()} ${type} ${response.url()}`);
+ });
+ page.on('requestfailed',request=>{
+  const type=request.resourceType();
+  if(relevant.has(type)) failures.push(`${type} ${request.url()} ${request.failure()?.errorText||'request failed'}`);
+ });
+ for(const route of ['/','/de/','/contact/','/de/contact/']){
+  await page.goto(route);
+  await page.waitForLoadState('networkidle');
+ }
+ expect(failures).toEqual([]);
+});
+
+test('direct service and case-study URLs survive browser refresh',async({page})=>{
+ for(const route of ['/services/seo/','/work/lumea-pungilor/','/de/services/google-ads/','/de/work/grand-media-print/']){
+  expect((await page.goto(route))?.status(),route).toBe(200);
+  expect((await page.reload())?.status(),route+' refresh').toBe(200);
+  await expect(page.locator('h1'),route).toHaveCount(1);
+ }
+});
