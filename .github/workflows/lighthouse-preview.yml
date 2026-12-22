@@ -1,9 +1,11 @@
 name: Lighthouse deployed preview audit
 on:
-  push:
-    branches: [feature/sevant-digital-production-website]
-    paths:
-      - '.github/workflows/lighthouse-preview.yml'
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: Public HTTPS URL of the Cloudflare preview to audit
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
@@ -11,14 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      PREVIEW_URL: https://5fb35e1d-s-vant-digital.shy-wildflower-e44e.workers.dev
+      PREVIEW_URL: ${{ inputs.preview_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
-      - run: npm ci
+      - name: Validate preview URL
+        run: |
+          case "$PREVIEW_URL" in
+            https://*) ;;
+            *) echo "A public HTTPS preview URL is required."; exit 1 ;;
+          esac
+      - name: Install locked dependencies
+        run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Verify preview is publicly reachable and is not Hello World
@@ -68,7 +77,7 @@ jobs:
             console.log(lines.join('\n'));
           }
           NODE
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: sevant-digital-lighthouse-reports
@@ -76,4 +85,4 @@ jobs:
             lighthouse-mobile.json
             lighthouse-desktop.json
           if-no-files-found: warn
-# One-off audit of the actual Cloudflare Preview deployment only. No deploy or DNS changes.
+# Manual, read-only audit of a supplied Cloudflare preview URL. No deploy or DNS changes.
