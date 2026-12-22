@@ -106,3 +106,22 @@ test('direct service and case-study URLs survive browser refresh',async({page})=
   await expect(page.locator('h1'),route).toHaveCount(1);
  }
 });
+
+test('mobile navigation initializes before first paint without layout shift',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','The Layout Instability API is only measured in Chromium.');
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{
+  (window as any).__measuredCLS=0;
+  if('PerformanceObserver' in window&&PerformanceObserver.supportedEntryTypes.includes('layout-shift')){
+   new PerformanceObserver(list=>{
+    for(const entry of list.getEntries() as any[]){
+     if(!entry.hadRecentInput)(window as any).__measuredCLS+=entry.value;
+    }
+   }).observe({type:'layout-shift',buffered:true});
+  }
+ });
+ await page.goto('/');
+ await page.waitForTimeout(1200);
+ const cls=await page.evaluate(()=>Number((window as any).__measuredCLS||0));
+ expect(cls).toBeLessThan(0.1);
+});
