@@ -40,7 +40,7 @@ jobs:
       - name: Lighthouse mobile
         run: npx --yes lighthouse@13.9.0 "$PREVIEW_URL/" --quiet --only-categories=performance,accessibility,best-practices,seo --form-factor=mobile --output=json --output-path=./lighthouse-mobile.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage"
       - name: Lighthouse desktop
-        run: npx --yes lighthouse@13.9.0 "$PREVIEW_URL/" --quiet --only-categories=performance,accessibility,best-practices,seo --form-factor=desktop --output=json --output-path=./lighthouse-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage"
+        run: npx --yes lighthouse@13.9.0 "$PREVIEW_URL/" --quiet --only-categories=performance,accessibility,best-practices,seo --form-factor=desktop --screenEmulation.mobile=false --screenEmulation.width=1350 --screenEmulation.height=940 --screenEmulation.deviceScaleFactor=1 --output=json --output-path=./lighthouse-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage"
       - name: Publish measured Lighthouse results
         if: always()
         run: |
