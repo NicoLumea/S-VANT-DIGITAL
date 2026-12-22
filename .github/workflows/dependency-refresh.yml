@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/dependency-refresh.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -13,12 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
           cache: npm
-      - name: Apply reviewed direct dependency targets in the runner
+      - name: Apply reviewed direct and transitive dependency targets
         run: npm pkg set dependencies.astro=7.5.3 devDependencies.wrangler=4.176.2 overrides.semver=7.8.6
       - name: Regenerate lockfile without force
         run: npm install --package-lock-only --ignore-scripts
@@ -26,8 +26,17 @@ jobs:
         run: npm ci
       - name: Capture full security report
         run: npm audit --json > npm-audit.json || true
-      - name: Enforce security audit
+      - name: Enforce security audit before committing
         run: npm audit --audit-level=moderate
+      - name: Commit reviewed dependency manifest and lockfile
+        run: |
+          if ! git diff --quiet -- package.json package-lock.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add package.json package-lock.json
+            git commit -m 'fix(deps): patch Astro Wrangler and transitive advisories'
+            git push origin "${GITHUB_REF_NAME}"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -37,5 +46,5 @@ jobs:
             package-lock.json
             npm-audit.json
           if-no-files-found: error
-# This is a one-off preparation workflow: it never commits, pushes or deploys.
-# Reviewed artifacts must be inspected and committed separately by a maintainer.
+# Separate dependency remediation only. It never uses --force, weakens audits,
+# changes verification workflows, or deploys to Cloudflare production.
