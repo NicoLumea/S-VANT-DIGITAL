@@ -19,7 +19,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - name: Apply reviewed direct dependency targets in the runner
-        run: npm pkg set dependencies.astro=7.5.3 devDependencies.wrangler=4.176.2
+        run: npm pkg set dependencies.astro=7.5.3 devDependencies.wrangler=4.176.2 overrides.semver=7.8.6
       - name: Regenerate lockfile without force
         run: npm install --package-lock-only --ignore-scripts
       - name: Confirm clean reproducible installation
