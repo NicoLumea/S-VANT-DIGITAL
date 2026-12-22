@@ -14,9 +14,11 @@ test('proposal gallery remains available outside public navigation',async({page}
 test('unknown paths return a real 404',async({page})=>{expect((await page.goto('/this-route-does-not-exist/'))?.status()).toBe(404);});
 test('preview build is noindex by default',async({page})=>{await page.goto('/');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content',/noindex/);});
 
-test('capture desktop and mobile screenshots for every public route',async({page},testInfo)=>{
- for(const [device,width] of [['desktop',1440],['mobile',390]] as const){
-  await page.setViewportSize({width,height:900});
+test('capture full-page screenshots at mobile, tablet and desktop breakpoints',async({page},testInfo)=>{
+ if(testInfo.project.name!=='chromium') test.skip();
+ const sizes=[['mobile',390,844],['tablet',768,1024],['desktop',1440,1000],['large-desktop',1920,1080]] as const;
+ for(const [device,width,height] of sizes){
+  await page.setViewportSize({width,height});
   for(const route of routes){
    const response=await page.goto(route);expect(response?.status(),route).toBe(200);
    const name=route==='/'?'home':route.split('/').filter(Boolean).join('-');
