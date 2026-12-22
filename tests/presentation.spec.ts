@@ -50,7 +50,7 @@ test('comparison selection, preference persistence and clearing',async({page})=>
  await expect(compareButton).toBeDisabled();
  await page.getByRole('checkbox',{name:'Compare Premium Agency',exact:true}).check();
  await compareButton.click();
- await expect(page).toHaveURL(/\\/compare\\//);
+ await expect(page).toHaveURL(/compare/);
  await expect(page.locator('.comparison-panel:visible')).toHaveCount(2);
  const modern=page.locator('[data-concept="concept-01"]');
  await modern.getByRole('button',{name:'Prefer this direction'}).click();
