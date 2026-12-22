@@ -3,7 +3,7 @@
 The site builds to static assets in `dist/`; the Worker handles only `POST /api/contact` and delegates all other requests to the static asset binding.
 
 ## Existing Worker
-- Name: `sevant-digital`
+- Name: `s-vant-digital`
 - Build: `npm ci && npm run build`
 - Deploy command: `npx wrangler deploy`
 - Static asset directory: `dist`
