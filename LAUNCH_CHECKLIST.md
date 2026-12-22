@@ -5,7 +5,7 @@
 - [ ] Supply the registered business address and authorised legal representative(s).
 - [ ] Confirm company registration and VAT details, where applicable.
 - [ ] Confirm the official company email, telephone number and final website domain.
-- [ ] Supply the original approved logo and any approved project imagery.
+- [ ] Copy the original approved logo from the project Library into `public/assets/brand/logo.png`; it is not yet integrated into the repository. Add only approved project imagery.
 - [ ] Confirm the preferred public contact route and response ownership.
 
 ## Contact delivery and security
@@ -32,8 +32,9 @@
 
 ## Dependency security
 - [ ] Review the current `npm audit` report attached to the latest verification run.
-- [ ] Keep dependency installation reproducible with `npm ci`; dependency remediation must be reviewed and committed separately from CI.
-- [ ] The `css-what` transitive dependency is pinned to patched version 8.1.0 through a reviewed npm override. Confirm the full audit is clean before release.
+- [x] Keep dependency installation reproducible with `npm ci`; the permanent verification workflow is read-only and dependency remediation is separate.
+- [x] Upgrade Astro to 7.5.3 and Wrangler to 4.176.2; pin patched `css-what` 8.1.0 and `semver` 7.8.6 through reviewed overrides.
+- [x] Confirm `npm audit --audit-level=moderate` reports zero vulnerabilities after the lockfile refresh (2026-12-22).
 
 ## Quality assurance and release
 - [ ] Run npm ci, npm run check, npm run build and npm run test:e2e.
