@@ -2,8 +2,6 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import GermanHome from '../components/GermanHome.astro';
 import {services,projects,team} from '../data/production';
-const routePaths=['services','services/seo','services/google-ads','services/market-research','services/web-development','services/email-marketing','services/website-care','work','work/lumea-pungilor','work/grand-media-print','about','contact','impressum','privacy','cookies','de','de/services','de/services/seo','de/services/google-ads','de/services/market-research','de/services/web-development','de/services/email-marketing','de/services/website-care','de/work','de/work/lumea-pungilor','de/work/grand-media-print','de/about','de/contact','de/impressum','de/privacy','de/cookies'];
-export function getStaticPaths(){return routePaths.map(path=>({params:{path}}));}
 const path=Astro.params.path||'';
 const de=path==='de'||path.startsWith('de/');
 const slug=de?path.replace(/^de\/?/,''):path;
