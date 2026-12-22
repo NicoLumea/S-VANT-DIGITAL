@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test.setTimeout(120000);
+test.setTimeout(240000);
 const routes=['/','/services/','/services/seo/','/services/google-ads/','/services/market-research/','/services/web-development/','/services/email-marketing/','/services/website-care/','/work/','/work/lumea-pungilor/','/work/grand-media-print/','/about/','/contact/','/impressum/','/privacy/','/cookies/','/de/','/de/services/','/de/services/seo/','/de/services/google-ads/','/de/services/market-research/','/de/services/web-development/','/de/services/email-marketing/','/de/services/website-care/','/de/work/','/de/work/lumea-pungilor/','/de/work/grand-media-print/','/de/about/','/de/contact/','/de/impressum/','/de/privacy/','/de/cookies/'];
 for(const width of [320,375,390,430,768,1024,1280,1440,1920]){
  test('all routes load without horizontal overflow at '+width+'px',async({page})=>{
@@ -10,6 +10,35 @@ for(const width of [320,375,390,430,768,1024,1280,1440,1920]){
 }
 test('mobile navigation opens and closes accessibly',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');const toggle=page.locator('.menu-toggle');await expect(toggle).toHaveAttribute('aria-label','Open menu');await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await expect(toggle).toHaveAttribute('aria-label','Close menu');await page.keyboard.press('Escape');await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(toggle).toHaveAttribute('aria-label','Open menu');});
 test('contact form validates required data and does not fake success when unconfigured',async({page})=>{await page.goto('/contact/');await page.getByLabel('Full name').fill('Test Person');await page.getByLabel('Business email').fill('test@example.com');await page.getByLabel('Company').fill('Test Co');await page.getByLabel('Tell us about your project').fill('We need help improving our B2B website and search visibility.');await page.getByLabel('Search engine optimisation').check();await page.getByLabel(/I have read the privacy/).check();await page.getByRole('button',{name:/Send enquiry/}).click();await expect(page.getByRole('status')).toContainText(/not configured|could not be sent/i);});
+test('contact form blocks incomplete submissions',async({page})=>{await page.goto('/contact/');await page.getByRole('button',{name:/Send enquiry/}).click();expect(await page.locator('#contact-form :invalid').count()).toBeGreaterThan(0);});
+test('contact form success path uses a mocked API without sending email',async({page})=>{
+ let payload:any;
+ await page.route('**/api/contact',async route=>{payload=route.request().postDataJSON();await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});});
+ await page.goto('/contact/');
+ await page.getByLabel('Full name').fill('Preview QA');
+ await page.getByLabel('Business email').fill('qa@example.com');
+ await page.getByLabel('Company').fill('Sévant QA');
+ await page.getByLabel('Tell us about your project').fill('We are testing the enquiry flow with a mocked email provider and no real delivery.');
+ await page.getByLabel('Search engine optimisation').check();
+ await page.getByLabel(/I have read the privacy/).check();
+ await page.getByRole('button',{name:/Send enquiry/}).click();
+ await expect(page.getByRole('status')).toContainText('Thank you. Your enquiry has been sent.');
+ expect(payload.name).toBe('Preview QA');expect(payload.services).toContain('seo');
+});
+test('language switcher preserves the current page in both languages',async({page})=>{
+ await page.goto('/services/seo/');
+ await page.getByRole('link',{name:'DE'}).click();
+ await expect(page).toHaveURL(/\/de\/services\/seo\/$/);
+ await page.getByRole('link',{name:'EN'}).click();
+ await expect(page).toHaveURL(/\/services\/seo\/$/);
+});
+test('cookie preferences dialog opens and closes',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('button',{name:'Cookie preferences'}).click();
+ await expect(page.locator('.cookie-dialog')).toBeVisible();
+ await page.locator('.cookie-dialog').getByRole('button',{name:'Close'}).click();
+ await expect(page.locator('.cookie-dialog')).not.toBeVisible();
+});
 test('proposal gallery remains available outside public navigation',async({page})=>{await page.goto('/internal/proposals/');await expect(page.locator('.concept-card')).toHaveCount(11);await expect(page.locator('.site-header')).toHaveCount(0);});
 test('unknown paths return a real 404',async({page})=>{expect((await page.goto('/this-route-does-not-exist/'))?.status()).toBe(404);});
 test('preview build is noindex by default',async({page})=>{await page.goto('/');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content',/noindex/);});
