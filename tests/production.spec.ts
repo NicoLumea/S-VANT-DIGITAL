@@ -102,7 +102,7 @@ test('CSS, JavaScript, image and font requests load on English and German pages'
 test('direct service and case-study URLs survive browser refresh',async({page})=>{
  for(const route of ['/services/seo/','/work/lumea-pungilor/','/de/services/google-ads/','/de/work/grand-media-print/']){
   expect((await page.goto(route))?.status(),route).toBe(200);
-  expect((await page.reload())?.status(),route+' refresh').toBe(200);
+  expect([200,304],route+' refresh').toContain((await page.reload())?.status());
   await expect(page.locator('h1'),route).toHaveCount(1);
  }
 });
