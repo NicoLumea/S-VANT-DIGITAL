@@ -51,6 +51,7 @@ const nav=de
 </div><div class="container footer-bottom"><span>© {new Date().getFullYear()} Sévant Digital</span><span>{de?'Mit Bedacht entwickelt.':'Thoughtfully built.'}</span></div></footer>
 <dialog class="cookie-dialog" aria-labelledby="cookie-title"><form method="dialog"><h2 id="cookie-title">{de?'Cookie-Einstellungen':'Cookie preferences'}</h2><p>{de?'Diese Website verwendet derzeit keine nicht notwendigen Analyse- oder Werbe-Cookies.':'This website does not currently use non-essential analytics or advertising cookies.'}</p><button class="button" value="close">{de?'Schließen':'Close'}</button></form></dialog>
 <script>
+ document.documentElement.classList.add('js');
  const toggle=document.querySelector<HTMLButtonElement>('.menu-toggle');const navEl=document.querySelector<HTMLElement>('#primary-nav');
  toggle?.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));navEl?.classList.toggle('is-open',!open);});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle?.getAttribute('aria-expanded')==='true'){toggle.setAttribute('aria-expanded','false');navEl?.classList.remove('is-open');toggle.focus();}});
