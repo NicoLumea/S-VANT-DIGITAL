@@ -44,7 +44,7 @@ test('cookie preferences dialog opens and closes',async({page})=>{
 });
 test('homepage navigation, service and footer links resolve',async({page,request})=>{
  await page.goto('/');
- const hrefs=await page.locator('a[href^="/"]').evaluateAll(links=>Array.from(new Set(links.map(link=>link.getAttribute('href')).filter((href):href is string=>Boolean(href))));
+ const hrefs=await page.locator('a[href^="/"]').evaluateAll(links=>links.map(link=>link.getAttribute('href')).filter((href):href is string=>href!==null));
  for(const href of hrefs){const url=new URL(href,'http://127.0.0.1:8787');const response=await request.get(url.origin+url.pathname);expect(response.status(),href).toBe(200);}
 });
 test('proposal gallery remains available outside public navigation',async({page})=>{await page.goto('/internal/proposals/');await expect(page.locator('.concept-card')).toHaveCount(11);await expect(page.locator('.site-header')).toHaveCount(0);});
