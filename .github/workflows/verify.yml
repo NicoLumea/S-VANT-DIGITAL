@@ -4,14 +4,14 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: verify-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       WRANGLER_SEND_METRICS: 'false'
@@ -23,33 +23,25 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      - name: Refresh lockfile for patched direct dependencies
-        run: npm install --package-lock-only --ignore-scripts
-      - run: npm ci
-      - name: Apply compatible transitive dependency updates
-        run: npm audit fix || true
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify application, build and Worker bundle
+        run: npm run verify
+      - name: Install browser engines
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run end-to-end tests
+        run: npm run test:e2e
       - name: Capture dependency audit report
+        if: always()
         run: npm audit --json > npm-audit.json || true
-      - name: Enforce dependency audit
-        run: npm audit --audit-level=high
-      - run: npm run verify
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - name: Commit compatible dependency updates
-        if: github.event_name == 'pull_request'
-        run: |
-          if ! git diff --quiet -- package.json package-lock.json; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add package.json package-lock.json
-            git commit -m 'fix: update vulnerable npm dependencies'
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          fi
+      - name: Enforce dependency security audit
+        if: always()
+        run: npm audit --audit-level=moderate
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sevant-digital-desktop-mobile-screenshots
-          path: test-results/**/*.png
+          name: sevant-digital-test-results
+          path: test-results/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
@@ -57,4 +49,5 @@ jobs:
           name: sevant-digital-npm-audit
           path: npm-audit.json
           if-no-files-found: warn
-# This workflow verifies only. Cloudflare Workers Builds owns previews/deployment.
+# Verification is read-only. Dependency changes are reviewed and committed separately.
+# Cloudflare Workers Builds owns preview deployment; this workflow never deploys.
