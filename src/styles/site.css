@@ -44,3 +44,20 @@
 @media(max-width:700px){html:not(.js) .primary-nav{display:flex;position:static;flex-direction:column;align-items:stretch;width:100%;padding:0 0 1rem;border:0}.contact-form .privacy-check{display:flex;align-items:flex-start;gap:.6rem}.contact-form .privacy-check input{width:auto;margin-top:.25rem}}
 
 .page-hero h1,.hero h1{hyphens:auto;overflow-wrap:anywhere}
+
+@keyframes rise-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes art-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hero .eyebrow{animation:rise-in .65s ease both}
+.hero h1{animation:rise-in .75s .08s cubic-bezier(.2,.7,.2,1) both}
+.hero-copy{animation:rise-in .75s .16s cubic-bezier(.2,.7,.2,1) both}
+.hero-actions{animation:rise-in .75s .24s cubic-bezier(.2,.7,.2,1) both}
+.hero-art{animation:art-in .9s .12s cubic-bezier(.2,.7,.2,1) both}
+.project-visual{transition:transform .3s ease,filter .3s ease}
+.project-feature:hover .project-visual{transform:scale(1.012);filter:saturate(1.06)}
+.service-row .arrow{transition:transform .22s ease}
+.service-row:hover .arrow{transform:translateX(5px)}
+.process article{transition:transform .25s ease}
+.process article:hover{transform:translateY(-3px)}
+html.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+html.js .reveal.is-visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.hero .eyebrow,.hero h1,.hero-copy,.hero-actions,.hero-art{animation:none!important}.project-visual,.service-row .arrow,.process article{transition:none!important}html.js .reveal{opacity:1;transform:none;transition:none}}
