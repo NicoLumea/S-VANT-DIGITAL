@@ -31,7 +31,9 @@
 - [ ] Confirm sitemap and robots.txt on the final domain.
 
 ## Dependency security
-- [ ] Review the 4 remaining moderate npm advisories in the Astro → SVGO → css-select/css-what dependency chain. The audit reports 0 high and 0 critical after upgrading Astro and Wrangler. npm's suggested automatic fix would downgrade Astro to 5.15.9 (a major downgrade), so it was deliberately not applied; reassess when a compatible upstream patch is available. The latest workflow captures a machine-readable audit report and fails on high/critical advisories.
+- [ ] Review the current `npm audit` report attached to the latest verification run.
+- [ ] Keep dependency installation reproducible with `npm ci`; dependency remediation must be reviewed and committed separately from CI.
+- [ ] The `css-what` transitive dependency is pinned to patched version 8.1.0 through a reviewed npm override. Confirm the full audit is clean before release.
 
 ## Quality assurance and release
 - [ ] Run npm ci, npm run check, npm run build and npm run test:e2e.
