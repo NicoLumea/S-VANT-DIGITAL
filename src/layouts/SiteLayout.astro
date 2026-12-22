@@ -38,7 +38,7 @@ const nav=de
 <a href="#main" class="skip-link">{de?'Zum Inhalt springen':'Skip to content'}</a>
 <header class="site-header"><div class="site-header-inner container">
 <a class="brand-home" href={de?'/de/':'/'} aria-label="Sévant Digital home"><Brand /></a>
-<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span><span class="sr-only">{de?'Menü öffnen':'Open menu'}</span></button>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label={de?'Menü öffnen':'Open menu'} data-open-label={de?'Menü öffnen':'Open menu'} data-close-label={de?'Menü schließen':'Close menu'}><span></span><span></span><span></span><span class="sr-only">{de?'Menü öffnen':'Open menu'}</span></button>
 <nav id="primary-nav" class="primary-nav" aria-label={de?'Hauptnavigation':'Main navigation'}>
 {nav.map(([label,url])=><a href={url} aria-current={currentPath===url?'page':undefined}>{label}</a>)}
 <a class="button nav-cta" href={de?'/de/contact/':'/contact/'}>{de?'Projekt besprechen':'Let’s talk'} <span aria-hidden="true">↗</span></a>
@@ -60,8 +60,9 @@ const nav=de
   revealTargets.forEach(el=>{el.classList.add('reveal');revealObserver.observe(el);});
  }
  const toggle=document.querySelector<HTMLButtonElement>('.menu-toggle');const navEl=document.querySelector<HTMLElement>('#primary-nav');
- toggle?.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));navEl?.classList.toggle('is-open',!open);});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle?.getAttribute('aria-expanded')==='true'){toggle.setAttribute('aria-expanded','false');navEl?.classList.remove('is-open');toggle.focus();}});
+ const setMenuOpen=(open:boolean)=>{toggle?.setAttribute('aria-expanded',String(open));navEl?.classList.toggle('is-open',open);const label=open?toggle?.dataset.closeLabel:toggle?.dataset.openLabel;if(label){toggle?.setAttribute('aria-label',label);const sr=toggle?.querySelector<HTMLElement>('.sr-only');if(sr)sr.textContent=label;}};
+ toggle?.addEventListener('click',()=>setMenuOpen(toggle.getAttribute('aria-expanded')!=='true'));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle?.getAttribute('aria-expanded')==='true'){setMenuOpen(false);toggle.focus();}});
  const dialog=document.querySelector<HTMLDialogElement>('.cookie-dialog');document.querySelectorAll<HTMLButtonElement>('[data-cookie-open]').forEach(b=>b.addEventListener('click',()=>dialog?.showModal()));
 </script>
 </body></html>
