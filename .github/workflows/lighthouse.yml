@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      PREVIEW_URL: https://5fb35e1d-s-vant-digital.shy-wildflower-e44e.workers.dev
+      PREVIEW_URL: https://956b3953-s-vant-digital.shy-wildflower-e44e.workers.dev
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
