@@ -19,7 +19,7 @@ test('capture desktop and mobile screenshots for every public route',async({page
   await page.setViewportSize({width,height:900});
   for(const route of routes){
    const response=await page.goto(route);expect(response?.status(),route).toBe(200);
-   const name=route==='/'?'home':route.replace(/^\\/|\\/$/g,'').replace(/\\//g,'-');
+   const name=route==='/'?'home':route.split('/').filter(Boolean).join('-');
    await page.screenshot({path:testInfo.outputPath('screenshots/'+device+'/'+name+'.png'),fullPage:true});
   }
  }
