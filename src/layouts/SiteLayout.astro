@@ -30,6 +30,8 @@ const nav=de
 <meta property="og:title" content={title+' · Sévant Digital'} />
 <meta property="og:description" content={description} />
 <meta property="og:locale" content={de?'de_DE':'en_GB'} />
+{canonical && <meta property="og:url" content={canonical} />}
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
@@ -44,7 +46,7 @@ const nav=de
 </nav></div></header>
 <main id="main"><slot /></main>
 <footer class="site-footer"><div class="container footer-main">
-<div class="footer-brand"><Brand /><p>{de?'Eine Berliner Digitalagentur für nachhaltiges Unternehmenswachstum.':'A Berlin-based digital agency helping established businesses grow online.'}</p><span>Berlin · Germany</span></div>
+<div class="footer-brand" itemscope itemtype="https://schema.org/Organization"><meta itemprop="name" content="Sévant Digital" /><meta itemprop="description" content="Berlin-based marketing-first digital agency." /><div itemprop="address" itemscope itemtype="https://schema.org/PostalAddress"><meta itemprop="addressLocality" content="Berlin" /><meta itemprop="addressCountry" content="DE" /></div><meta itemprop="areaServed" content="Europe" /><Brand /><p>{de?'Eine Berliner Digitalagentur für nachhaltiges Unternehmenswachstum.':'A Berlin-based digital agency helping established businesses grow online.'}</p><span>Berlin · Germany</span></div>
 <div><h2>{de?'Leistungen':'Services'}</h2><a href={de?'/de/services/seo/':'/services/seo/'}>SEO</a><a href={de?'/de/services/google-ads/':'/services/google-ads/'}>Google Ads</a><a href={de?'/de/services/web-development/':'/services/web-development/'}>{de?'Webentwicklung':'Web development'}</a><a href={de?'/de/services/website-care/':'/services/website-care/'}>{de?'Website-Betreuung':'Website care'}</a></div>
 <div><h2>{de?'Unternehmen':'Company'}</h2><a href={de?'/de/work/':'/work/'}>{de?'Referenzen':'Our work'}</a><a href={de?'/de/about/':'/about/'}>{de?'Über uns':'About us'}</a><a href={de?'/de/contact/':'/contact/'}>{de?'Kontakt':'Contact'}</a></div>
 <div><h2>{de?'Rechtliches':'Information'}</h2><a href={de?'/de/impressum/':'/impressum/'}>Impressum</a><a href={de?'/de/privacy/':'/privacy/'}>{de?'Datenschutz':'Privacy policy'}</a><a href={de?'/de/cookies/':'/cookies/'}>{de?'Cookies':'Cookies'}</a><button type="button" class="footer-cookie" data-cookie-open>{de?'Cookie-Einstellungen':'Cookie preferences'}</button></div>
