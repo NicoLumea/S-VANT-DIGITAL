@@ -1,0 +1,79 @@
+name: Lighthouse deployed preview audit
+on:
+  push:
+    branches: [feature/sevant-digital-production-website]
+    paths:
+      - '.github/workflows/lighthouse-preview.yml'
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PREVIEW_URL: https://3bca0fa8-s-vant-digital.shy-wildflower-e44e.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify preview is publicly reachable and is not Hello World
+        run: |
+          for attempt in $(seq 1 18); do
+            code=$(curl --silent --show-error --location --output preview.html --write-out '%{http_code}' "$PREVIEW_URL/")
+            if [ "$code" = "200" ]; then break; fi
+            sleep 10
+          done
+          test "$code" = "200"
+          grep -qi 'Sévant Digital' preview.html
+          if grep -qi 'Hello World' preview.html; then exit 1; fi
+          echo "Preview returned HTTP $code and contains the Sévant Digital homepage."
+      - name: Locate Playwright Chromium
+        run: |
+          CHROME_PATH=$(find "$HOME/.cache/ms-playwright" -type f -name chrome | head -n 1)
+          test -n "$CHROME_PATH"
+          echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+      - name: Lighthouse mobile
+        run: npx --yes lighthouse@13.9.0 "$PREVIEW_URL/" --quiet --only-categories=performance,accessibility,best-practices,seo --form-factor=mobile --output=json --output-path=./lighthouse-mobile.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage"
+      - name: Lighthouse desktop
+        run: npx --yes lighthouse@13.9.0 "$PREVIEW_URL/" --quiet --only-categories=performance,accessibility,best-practices,seo --form-factor=desktop --output=json --output-path=./lighthouse-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage"
+      - name: Publish measured Lighthouse results
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          for (const file of ['lighthouse-mobile.json','lighthouse-desktop.json']) {
+            if (!fs.existsSync(file)) continue;
+            const r=JSON.parse(fs.readFileSync(file,'utf8'));
+            const pct=x=>Math.round((r.categories[x]?.score ?? 0)*100);
+            const ms=x=>Math.round(r.audits[x]?.numericValue ?? 0);
+            const cls=(r.audits['cumulative-layout-shift']?.numericValue ?? 0).toFixed(3);
+            const lines=[
+              '## '+(file.includes('mobile')?'Mobile':'Desktop')+' Lighthouse',
+              '- Performance: '+pct('performance'),
+              '- Accessibility: '+pct('accessibility'),
+              '- Best Practices: '+pct('best-practices'),
+              '- SEO: '+pct('seo'),
+              '- FCP: '+ms('first-contentful-paint')+' ms',
+              '- LCP: '+ms('largest-contentful-paint')+' ms',
+              '- TBT: '+ms('total-blocking-time')+' ms',
+              '- CLS: '+cls,
+              ''
+            ];
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,lines.join('\n'));
+            console.log(lines.join('\n'));
+          }
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sevant-digital-lighthouse-reports
+          path: |
+            lighthouse-mobile.json
+            lighthouse-desktop.json
+          if-no-files-found: warn
+# One-off audit of the actual Cloudflare Preview deployment only. No deploy or DNS changes.
