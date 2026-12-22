@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: verify-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
@@ -18,17 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref || github.ref_name }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
           cache: npm
-      - name: Refresh lockfile for patched direct dependencies
-        run: npm install --package-lock-only --ignore-scripts
       - name: Install locked dependencies
         run: npm ci
-      - name: Apply compatible transitive dependency updates
-        run: npm audit fix || true
       - name: Verify application, build and Worker bundle
         run: npm run verify
       - name: Install browser engines
@@ -40,17 +36,7 @@ jobs:
         run: npm audit --json > npm-audit.json || true
       - name: Enforce dependency security audit
         if: always()
-        run: npm audit --audit-level=high
-      - name: Commit compatible dependency updates
-        if: github.event_name == 'pull_request'
-        run: |
-          if ! git diff --quiet -- package.json package-lock.json; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add package.json package-lock.json
-            git commit -m 'fix(deps): update vulnerable npm dependencies'
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          fi
+        run: npm audit --audit-level=moderate
       - uses: actions/upload-artifact@v4
         if: always()
         with:
