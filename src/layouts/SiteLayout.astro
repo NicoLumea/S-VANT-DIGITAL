@@ -8,6 +8,8 @@ const de=locale==='de';
 const siteUrl=import.meta.env.PUBLIC_SITE_URL;
 const indexable=import.meta.env.PUBLIC_INDEXABLE==='true';
 const canonical=siteUrl ? new URL(currentPath,siteUrl).toString() : undefined;
+const germanUrl=de?canonical:(siteUrl?new URL(languageUrl,siteUrl).toString():undefined);
+const englishUrl=de?(siteUrl?new URL(languageUrl,siteUrl).toString():undefined):canonical;
 const nav=de
  ? [['Leistungen','/de/services/'],['Referenzen','/de/work/'],['Über uns','/de/about/'],['Kontakt','/de/contact/']]
  : [['Services','/services/'],['Our work','/work/'],['About us','/about/'],['Contact','/contact/']];
@@ -21,6 +23,9 @@ const nav=de
 <meta name="robots" content={indexable?'index,follow':'noindex,nofollow,noarchive'} />
 <title>{title} · Sévant Digital</title>
 {canonical && <link rel="canonical" href={canonical} />}
+{englishUrl && <link rel="alternate" hreflang="en" href={englishUrl} />}
+{germanUrl && <link rel="alternate" hreflang="de" href={germanUrl} />}
+{siteUrl && <link rel="alternate" hreflang="x-default" href={de?new URL(languageUrl,siteUrl).toString():canonical} />}
 <meta property="og:type" content="website" />
 <meta property="og:title" content={title+' · Sévant Digital'} />
 <meta property="og:description" content={description} />
@@ -29,35 +34,26 @@ const nav=de
 </head>
 <body>
 <a href="#main" class="skip-link">{de?'Zum Inhalt springen':'Skip to content'}</a>
-<header class="site-header">
- <div class="site-header-inner container">
-  <a class="brand-home" href={de?'/de/':'/'} aria-label="Sévant Digital home"><Brand /></a>
-  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span><span class="sr-only">{de?'Menü öffnen':'Open menu'}</span></button>
-  <nav id="primary-nav" class="primary-nav" aria-label={de?'Hauptnavigation':'Main navigation'}>
-   {nav.map(([label,url])=><a href={url} aria-current={currentPath===url?'page':undefined}>{label}</a>)}
-   <a class="button nav-cta" href={de?'/de/contact/':'/contact/'}>{de?'Projekt besprechen':'Let’s talk'} <span aria-hidden="true">↗</span></a>
-   <a class="language-switch" href={languageUrl} lang={de?'en':'de'}>{de?'EN':'DE'}</a>
-  </nav>
- </div>
-</header>
+<header class="site-header"><div class="site-header-inner container">
+<a class="brand-home" href={de?'/de/':'/'} aria-label="Sévant Digital home"><Brand /></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span><span class="sr-only">{de?'Menü öffnen':'Open menu'}</span></button>
+<nav id="primary-nav" class="primary-nav" aria-label={de?'Hauptnavigation':'Main navigation'}>
+{nav.map(([label,url])=><a href={url} aria-current={currentPath===url?'page':undefined}>{label}</a>)}
+<a class="button nav-cta" href={de?'/de/contact/':'/contact/'}>{de?'Projekt besprechen':'Let’s talk'} <span aria-hidden="true">↗</span></a>
+<a class="language-switch" href={languageUrl} lang={de?'en':'de'}>{de?'EN':'DE'}</a>
+</nav></div></header>
 <main id="main"><slot /></main>
-<footer class="site-footer">
- <div class="container footer-main">
-  <div class="footer-brand"><Brand /><p>{de?'Eine Berliner Digitalagentur für nachhaltiges Unternehmenswachstum.':'A Berlin-based digital agency helping established businesses grow online.'}</p><span>Berlin · Germany</span></div>
-  <div><h2>{de?'Leistungen':'Services'}</h2><a href={de?'/de/services/seo/':'/services/seo/'}>SEO</a><a href={de?'/de/services/google-ads/':'/services/google-ads/'}>Google Ads</a><a href={de?'/de/services/web-development/':'/services/web-development/'}>{de?'Webentwicklung':'Web development'}</a><a href={de?'/de/services/website-care/':'/services/website-care/'}>{de?'Website-Betreuung':'Website care'}</a></div>
-  <div><h2>{de?'Unternehmen':'Company'}</h2><a href={de?'/de/work/':'/work/'}>{de?'Referenzen':'Our work'}</a><a href={de?'/de/about/':'/about/'}>{de?'Über uns':'About us'}</a><a href={de?'/de/contact/':'/contact/'}>{de?'Kontakt':'Contact'}</a></div>
-  <div><h2>{de?'Rechtliches':'Information'}</h2><a href={de?'/de/impressum/':'/impressum/'}>Impressum</a><a href={de?'/de/privacy/':'/privacy/'}>{de?'Datenschutz':'Privacy policy'}</a><a href={de?'/de/cookies/':'/cookies/'}>{de?'Cookies':'Cookies'}</a><button type="button" class="footer-cookie" data-cookie-open>{de?'Cookie-Einstellungen':'Cookie preferences'}</button></div>
- </div>
- <div class="container footer-bottom"><span>© {new Date().getFullYear()} Sévant Digital</span><span>{de?'Mit Bedacht entwickelt.':'Thoughtfully built.'}</span></div>
-</footer>
+<footer class="site-footer"><div class="container footer-main">
+<div class="footer-brand"><Brand /><p>{de?'Eine Berliner Digitalagentur für nachhaltiges Unternehmenswachstum.':'A Berlin-based digital agency helping established businesses grow online.'}</p><span>Berlin · Germany</span></div>
+<div><h2>{de?'Leistungen':'Services'}</h2><a href={de?'/de/services/seo/':'/services/seo/'}>SEO</a><a href={de?'/de/services/google-ads/':'/services/google-ads/'}>Google Ads</a><a href={de?'/de/services/web-development/':'/services/web-development/'}>{de?'Webentwicklung':'Web development'}</a><a href={de?'/de/services/website-care/':'/services/website-care/'}>{de?'Website-Betreuung':'Website care'}</a></div>
+<div><h2>{de?'Unternehmen':'Company'}</h2><a href={de?'/de/work/':'/work/'}>{de?'Referenzen':'Our work'}</a><a href={de?'/de/about/':'/about/'}>{de?'Über uns':'About us'}</a><a href={de?'/de/contact/':'/contact/'}>{de?'Kontakt':'Contact'}</a></div>
+<div><h2>{de?'Rechtliches':'Information'}</h2><a href={de?'/de/impressum/':'/impressum/'}>Impressum</a><a href={de?'/de/privacy/':'/privacy/'}>{de?'Datenschutz':'Privacy policy'}</a><a href={de?'/de/cookies/':'/cookies/'}>{de?'Cookies':'Cookies'}</a><button type="button" class="footer-cookie" data-cookie-open>{de?'Cookie-Einstellungen':'Cookie preferences'}</button></div>
+</div><div class="container footer-bottom"><span>© {new Date().getFullYear()} Sévant Digital</span><span>{de?'Mit Bedacht entwickelt.':'Thoughtfully built.'}</span></div></footer>
 <dialog class="cookie-dialog" aria-labelledby="cookie-title"><form method="dialog"><h2 id="cookie-title">{de?'Cookie-Einstellungen':'Cookie preferences'}</h2><p>{de?'Diese Website verwendet derzeit keine nicht notwendigen Analyse- oder Werbe-Cookies.':'This website does not currently use non-essential analytics or advertising cookies.'}</p><button class="button" value="close">{de?'Schließen':'Close'}</button></form></dialog>
 <script>
- const toggle=document.querySelector<HTMLButtonElement>('.menu-toggle');
- const navEl=document.querySelector<HTMLElement>('#primary-nav');
+ const toggle=document.querySelector<HTMLButtonElement>('.menu-toggle');const navEl=document.querySelector<HTMLElement>('#primary-nav');
  toggle?.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));navEl?.classList.toggle('is-open',!open);});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle?.getAttribute('aria-expanded')==='true'){toggle.setAttribute('aria-expanded','false');navEl?.classList.remove('is-open');toggle.focus();}});
- const dialog=document.querySelector<HTMLDialogElement>('.cookie-dialog');
- document.querySelectorAll<HTMLButtonElement>('[data-cookie-open]').forEach(b=>b.addEventListener('click',()=>dialog?.showModal()));
+ const dialog=document.querySelector<HTMLDialogElement>('.cookie-dialog');document.querySelectorAll<HTMLButtonElement>('[data-cookie-open]').forEach(b=>b.addEventListener('click',()=>dialog?.showModal()));
 </script>
-</body>
-</html>
+</body></html>
