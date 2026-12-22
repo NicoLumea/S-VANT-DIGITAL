@@ -18,12 +18,15 @@ test('contact form success path uses a mocked API without sending email',async({
  await page.getByLabel('Full name').fill('Preview QA');
  await page.getByLabel('Business email').fill('qa@example.com');
  await page.getByLabel('Company').fill('Sévant QA');
+ await page.getByLabel('Website (optional)').fill('https://example.com');
+ await page.getByLabel('Phone (optional)').fill('+49 30 123456');
+ await page.getByLabel('Estimated budget (optional)').selectOption('5000-10000');
  await page.getByLabel('Tell us about your project').fill('We are testing the enquiry flow with a mocked email provider and no real delivery.');
  await page.getByLabel('Search engine optimisation').check();
  await page.getByLabel(/I have read the privacy/).check();
  await page.getByRole('button',{name:/Send enquiry/}).click();
  await expect(page.getByRole('status')).toContainText('Thank you. Your enquiry has been sent.');
- expect(payload.name).toBe('Preview QA');expect(payload.services).toContain('seo');
+ expect(payload.name).toBe('Preview QA');expect(payload.services).toContain('seo');expect(payload.website).toBe('https://example.com');expect(payload.phone).toBe('+49 30 123456');expect(payload.budget).toBe('5000-10000');
 });
 test('language switcher preserves the current page in both languages',async({page})=>{
  await page.goto('/services/seo/');
@@ -38,6 +41,11 @@ test('cookie preferences dialog opens and closes',async({page})=>{
  await expect(page.locator('.cookie-dialog')).toBeVisible();
  await page.locator('.cookie-dialog').getByRole('button',{name:'Close'}).click();
  await expect(page.locator('.cookie-dialog')).not.toBeVisible();
+});
+test('homepage navigation, service and footer links resolve',async({page,request})=>{
+ await page.goto('/');
+ const hrefs=await page.locator('a[href^="/"]').evaluateAll(links=>Array.from(new Set(links.map(link=>link.getAttribute('href')).filter((href):href is string=>Boolean(href))));
+ for(const href of hrefs){const url=new URL(href,'http://127.0.0.1:8787');const response=await request.get(url.origin+url.pathname);expect(response.status(),href).toBe(200);}
 });
 test('proposal gallery remains available outside public navigation',async({page})=>{await page.goto('/internal/proposals/');await expect(page.locator('.concept-card')).toHaveCount(11);await expect(page.locator('.site-header')).toHaveCount(0);});
 test('unknown paths return a real 404',async({page})=>{expect((await page.goto('/this-route-does-not-exist/'))?.status()).toBe(404);});
