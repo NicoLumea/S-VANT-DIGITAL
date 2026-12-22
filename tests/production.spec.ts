@@ -125,3 +125,13 @@ test('mobile navigation initializes before first paint without layout shift',asy
  const cls=await page.evaluate(()=>Number((window as any).__measuredCLS||0));
  expect(cls).toBeLessThan(0.1);
 });
+
+test('contact consent checkbox stays aligned at mobile and desktop widths',async({page})=>{
+ const consent=page.locator('.privacy-check');
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});
+  await page.goto('/contact/');
+  await expect(consent).toHaveCSS('display','flex');
+  await expect(consent).toHaveCSS('text-align','left');
+ }
+});
