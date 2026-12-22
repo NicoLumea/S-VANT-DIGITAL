@@ -8,7 +8,7 @@ for(const width of [320,375,390,430,768,1024,1280,1440,1920]){
   expect(errors).toEqual([]);
  });
 }
-test('mobile navigation opens and closes accessibly',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');const toggle=page.getByRole('button',{name:'Open menu'});await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await page.keyboard.press('Escape');await expect(toggle).toHaveAttribute('aria-expanded','false');});
+test('mobile navigation opens and closes accessibly',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');const toggle=page.locator('.menu-toggle');await expect(toggle).toHaveAttribute('aria-label','Open menu');await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await expect(toggle).toHaveAttribute('aria-label','Close menu');await page.keyboard.press('Escape');await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(toggle).toHaveAttribute('aria-label','Open menu');});
 test('contact form validates required data and does not fake success when unconfigured',async({page})=>{await page.goto('/contact/');await page.getByLabel('Full name').fill('Test Person');await page.getByLabel('Business email').fill('test@example.com');await page.getByLabel('Company').fill('Test Co');await page.getByLabel('Tell us about your project').fill('We need help improving our B2B website and search visibility.');await page.getByLabel('Search engine optimisation').check();await page.getByLabel(/I have read the privacy/).check();await page.getByRole('button',{name:/Send enquiry/}).click();await expect(page.getByRole('status')).toContainText(/not configured|could not be sent/i);});
 test('proposal gallery remains available outside public navigation',async({page})=>{await page.goto('/internal/proposals/');await expect(page.locator('.concept-card')).toHaveCount(11);await expect(page.locator('.site-header')).toHaveCount(0);});
 test('unknown paths return a real 404',async({page})=>{expect((await page.goto('/this-route-does-not-exist/'))?.status()).toBe(404);});
@@ -21,6 +21,8 @@ test('capture full-page screenshots at mobile, tablet and desktop breakpoints',a
   await page.setViewportSize({width,height});
   for(const route of routes){
    const response=await page.goto(route);expect(response?.status(),route).toBe(200);
+   await page.evaluate(async()=>{document.documentElement.style.scrollBehavior='auto';const step=Math.max(window.innerHeight,400);for(let y=0;y<document.documentElement.scrollHeight;y+=step){window.scrollTo(0,y);await new Promise(resolve=>setTimeout(resolve,150));}window.scrollTo(0,0);});
+   await page.waitForTimeout(650);
    const name=route==='/'?'home':route.split('/').filter(Boolean).join('-');
    await page.screenshot({path:testInfo.outputPath('screenshots/'+device+'/'+name+'.png'),fullPage:true});
   }
