@@ -30,6 +30,9 @@
 - [ ] Set PUBLIC_INDEXABLE=true only for the approved production build.
 - [ ] Confirm sitemap and robots.txt on the final domain.
 
+## Dependency security
+- [ ] Review and remediate the 9 npm audit advisories reported by dependency installation (5 moderate, 3 high, 1 critical) before production release. The latest workflow also captures a machine-readable audit report as an artifact.
+
 ## Quality assurance and release
 - [ ] Run npm ci, npm run check, npm run build and npm run test:e2e.
 - [ ] Test all routes and form delivery on the Cloudflare Preview.
