@@ -24,3 +24,15 @@ test('capture desktop and mobile screenshots for every public route',async({page
   }
  }
 });
+
+test('core content and navigation remain available without JavaScript',async({browser,baseURL})=>{
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+ const page=await context.newPage();await page.goto(baseURL+'/');
+ await expect(page.locator('h1')).toContainText('Your reputation deserves');
+ await expect(page.getByRole('link',{name:'Services'})).toBeVisible();
+ await context.close();
+});
+test('reduced-motion preference disables hero animation',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ expect(await page.locator('.hero h1').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+});
