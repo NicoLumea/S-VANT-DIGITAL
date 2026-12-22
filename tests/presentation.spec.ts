@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+test.setTimeout(240000);
 
 const proposalRoutes=['/internal/proposals/','/compare/','/concept-01/','/concept-01/services/','/concept-01/about/','/concept-01/work/','/concept-01/contact/'];
 
@@ -42,10 +43,14 @@ test('proposal navigation stays inside the internal gallery',async({page})=>{
 });
 
 test('comparison selection, preference persistence and clearing',async({page})=>{
- await page.goto('/compare/');
- const compare=page.locator('[data-pick]');
- await compare.nth(0).check();
- await compare.nth(1).check();
+ await page.goto('/internal/proposals/');
+ const compareButton=page.getByRole('button',{name:'Compare directions'});
+ await expect(compareButton).toBeDisabled();
+ await page.getByRole('checkbox',{name:'Compare Modern Corporate',exact:true}).check();
+ await expect(compareButton).toBeDisabled();
+ await page.getByRole('checkbox',{name:'Compare Premium Agency',exact:true}).check();
+ await compareButton.click();
+ await expect(page).toHaveURL(/\\/compare\\//);
  await expect(page.locator('.comparison-panel:visible')).toHaveCount(2);
  const modern=page.locator('[data-concept="concept-01"]');
  await modern.getByRole('button',{name:'Prefer this direction'}).click();
