@@ -58,6 +58,6 @@
 .service-row:hover .arrow{transform:translateX(5px)}
 .process article{transition:transform .25s ease}
 .process article:hover{transform:translateY(-3px)}
-html.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+html.js .reveal{opacity:1;transform:translateY(18px);transition:transform .65s cubic-bezier(.2,.7,.2,1)}
 html.js .reveal.is-visible{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.hero .eyebrow,.hero h1,.hero-copy,.hero-actions,.hero-art{animation:none!important}.project-visual,.service-row .arrow,.process article{transition:none!important}html.js .reveal{opacity:1;transform:none;transition:none}}
