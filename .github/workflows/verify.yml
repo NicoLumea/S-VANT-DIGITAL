@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: verify-${{ github.ref }}-${{ github.sha }}
+  group: verify-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify:
