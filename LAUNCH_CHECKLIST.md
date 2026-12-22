@@ -31,7 +31,7 @@
 - [ ] Confirm sitemap and robots.txt on the final domain.
 
 ## Dependency security
-- [ ] Review and remediate the 9 npm audit advisories reported by dependency installation (5 moderate, 3 high, 1 critical) before production release. The latest workflow also captures a machine-readable audit report as an artifact.
+- [ ] Review the 4 remaining moderate npm advisories in the Astro → SVGO → css-select/css-what dependency chain. The audit reports 0 high and 0 critical after upgrading Astro and Wrangler. npm's suggested automatic fix would downgrade Astro to 5.15.9 (a major downgrade), so it was deliberately not applied; reassess when a compatible upstream patch is available. The latest workflow captures a machine-readable audit report and fails on high/critical advisories.
 
 ## Quality assurance and release
 - [ ] Run npm ci, npm run check, npm run build and npm run test:e2e.
