@@ -23,11 +23,13 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Refresh lockfile for patched direct dependencies
+        run: npm install --package-lock-only --ignore-scripts
       - run: npm ci
-      - name: Apply compatible dependency security fixes
-        run: npm audit fix
       - name: Capture dependency audit report
         run: npm audit --json > npm-audit.json || true
+      - name: Enforce dependency audit
+        run: npm audit --audit-level=moderate
       - run: npm run verify
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
