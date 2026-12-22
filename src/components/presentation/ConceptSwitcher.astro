@@ -4,7 +4,7 @@ interface Props {current: string;}
 const {current} = Astro.props;
 ---
 <aside class="presentation-tools" aria-label="Design review tools">
-  <div class="container review-bar"><a href="/">← Proposal gallery</a><span>Concept 01 · In development</span>
+  <div class="container review-bar"><a href="/internal/proposals/">← Proposal gallery</a><span>Concept 01 · In development</span>
     <details class="switcher"><summary>Explore designs <span aria-hidden="true">＋</span></summary>
       <nav aria-label="Choose a concept"><ul>{concepts.map(c=><li>{c.href ? <a href={c.href} aria-current={c.id===current?'true':undefined}>{c.number} / {c.name}<small>{c.status}{c.id===current?' · Current':''}</small></a> : <span>{c.number} / {c.name}<small>{c.status}</small></span>}</li>)}</ul><a href="/compare/">Compare design intentions ↗</a></nav>
     </details>

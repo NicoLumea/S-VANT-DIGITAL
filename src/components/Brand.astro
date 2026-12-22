@@ -2,7 +2,7 @@
 import { brand } from '../data/brand';
 ---
 <span class="brand">
-  {brand.logo ? <img src={brand.logo} alt={brand.logoAlt} width="210" height="70" /> : <><span>{brand.name}</span><small>Brand asset pending</small></>}
+  {brand.logo ? <img src={brand.logo} alt={brand.logoAlt} width="210" height="70" /> : <span>{brand.name}</span>}
 </span>
 <style>
 .brand { display: inline-flex; flex-direction: column; line-height: 1.2; }

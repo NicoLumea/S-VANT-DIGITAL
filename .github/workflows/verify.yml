@@ -11,18 +11,43 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       WRANGLER_SEND_METRICS: 'false'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
-      - run: npm ci
-      - run: npm run verify
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-# This workflow verifies only. Cloudflare Workers Builds owns previews/deployment.
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify application, build and Worker bundle
+        run: npm run verify
+      - name: Install browser engines
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run end-to-end tests
+        run: npm run test:e2e
+      - name: Capture dependency audit report
+        if: always()
+        run: npm audit --json > npm-audit.json || true
+      - name: Enforce dependency security audit
+        if: always()
+        run: npm audit --audit-level=moderate
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sevant-digital-test-results
+          path: test-results/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sevant-digital-npm-audit
+          path: npm-audit.json
+          if-no-files-found: warn
+# Verification is read-only. Dependency changes are reviewed and committed separately.
+# Cloudflare Workers Builds owns preview deployment; this workflow never deploys.
