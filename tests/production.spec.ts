@@ -27,9 +27,9 @@ test('contact form success path uses a mocked API without sending email',async({
 });
 test('language switcher preserves the current page in both languages',async({page})=>{
  await page.goto('/services/seo/');
- await page.getByRole('link',{name:'DE'}).click();
+ await page.getByRole('link',{name:'DE',exact:true}).click();
  await expect(page).toHaveURL(/\/de\/services\/seo\/$/);
- await page.getByRole('link',{name:'EN'}).click();
+ await page.getByRole('link',{name:'EN',exact:true}).click();
  await expect(page).toHaveURL(/\/services\/seo\/$/);
 });
 test('cookie preferences dialog opens and closes',async({page})=>{
